@@ -1,5 +1,10 @@
 # Automatic_and_Autonomous_Systems
 
+**Quickstart UR7e:**
+```sh
+chmod +x quickstart_ur7e.sh && ./quickstart_ur7e.sh
+```
+
 
 # Commands for working with UR5 and UR7e
 - see: [UR ROS2 Driver launch files](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/tree/jazzy)
@@ -9,15 +14,16 @@ robot ip-addresses:
 - UR5: ```192.168.0.2```
 
 
-## 0. Install ROS Jazzy and UR utilities
-```sh
-sudo apt install ros-jazzy-ur
-```
-
-## 1. Set IP4 Address
+## 0. Set IP4 Address
 navigate to settings -> network -> configure wired
 
 set static ip4 to ```192.168.0.100```
+
+
+## 1. Install ROS Jazzy and UR utilities
+```sh
+sudo apt install ros-jazzy-ur
+```
 
 
 ## 2. Read and Save Calibration Data
@@ -38,7 +44,7 @@ ros2 launch ur_calibration calibration_correction.launch.py \
 ```
 
 
-## 3. Start Controller and Connect to Robot
+## 3. Start Driver and Connect to Robot
 - see: [documentation startup](https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/jazzy/doc/ur_robot_driver/ur_robot_driver/doc/usage/startup.html)
 
 **UR5**:
