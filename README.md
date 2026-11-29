@@ -61,7 +61,7 @@ ros2 launch ur_robot_driver ur_control.launch.py \
   kinematics_params_file:="${HOME}/ur7e_calibration.yaml" \
   use_mock_hardware:=false \
   initial_joint_controller:=scaled_joint_trajectory_controller \
-  headless_mode:=false \
+  headless_mode:=true \
   launch_rviz:=false
 ```
 
@@ -71,9 +71,12 @@ ros2 launch ur_robot_driver ur_control.launch.py \
 - initialize robot -> turn on -> start
 - run program -> load program -> "remote_control.urp" -> 
 
-**UR7e** (teach panel)
-- start robot (bottom right corner)
-- switch to remote control
+**UR7e**
+- teach panel: switch to remote control (near top right corner)
+```sh
+ros2 service call /dashboard_client/power_on std_srvs/srv/Trigger && \
+ros2 service call /dashboard_client/brake_release std_srvs/srv/Trigger
+```
 
 
 ## 5. Read Safety Mode
@@ -94,6 +97,7 @@ ros2 launch ur_moveit_config ur_moveit.launch.py \
   ur_type:=ur5 \
   launch_rviz:=true
 ```
+- plan and execute trajectories
 
 **UR7e**:
 ```sh
@@ -101,3 +105,6 @@ ros2 launch ur_moveit_config ur_moveit.launch.py \
   ur_type:=ur7e \
   launch_rviz:=true
 ```
+- plan and execute trajectories 
+- after executing for the first time, call: ```ros2 service call /io_and_status_controller/resend_robot_program std_srvs/srv/Trigger```
+
