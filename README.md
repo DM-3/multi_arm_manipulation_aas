@@ -1,5 +1,8 @@
 # Automatic_and_Autonomous_Systems
-
+**Quickstart UR5:**
+```sh
+chmod +x quickstart_ur5.sh && ./quickstart_ur5.sh
+```
 **Quickstart UR7e:**
 ```sh
 chmod +x quickstart_ur7e.sh && ./quickstart_ur7e.sh
