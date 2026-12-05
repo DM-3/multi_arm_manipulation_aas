@@ -1,4 +1,36 @@
-# Automatic_and_Autonomous_Systems
+# Multi Arm Manipulation
+Exploring manipulation of objects through cooperative simultanious movement of multiple robot manipulators.
+
+Project for course "Development of Automatic and Autonomous Systems".
+
+The following two robots are used in this project:
+- UR7e: ```192.168.0.1```
+- UR5: ```192.168.0.2```
+
+
+## Setup
+**Set static IP4 address:** \
+navigate to settings -> network -> configure wired \
+set static ip4 to ```192.168.0.100```
+
+**Install ROS Jazzy and UR utilities:**
+```sh
+sudo apt install ros-jazzy-ur
+```
+
+**Create ROS workspace, clone repository, build:**
+```sh
+mkdir -p ws_aas/src \
+  && cd ws_aas/src \
+  && git clone https://github.com/DM-3/multi_arm_manipulation_aas.git \
+  && cd .. \
+  && colcon build
+```
+
+
+## Individual Commands for working with UR5 and UR7e
+- see: [UR ROS2 Driver launch files](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/tree/jazzy)
+
 **Quickstart UR5:**
 ```sh
 chmod +x quickstart_ur5.sh && ./quickstart_ur5.sh
@@ -9,27 +41,7 @@ chmod +x quickstart_ur7e.sh && ./quickstart_ur7e.sh
 ```
 
 
-# Commands for working with UR5 and UR7e
-- see: [UR ROS2 Driver launch files](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/tree/jazzy)
-
-robot ip-addresses:
-- UR7e: ```192.168.0.1```
-- UR5: ```192.168.0.2```
-
-
-## 0. Set IP4 Address
-navigate to settings -> network -> configure wired
-
-set static ip4 to ```192.168.0.100```
-
-
-## 1. Install ROS Jazzy and UR utilities
-```sh
-sudo apt install ros-jazzy-ur
-```
-
-
-## 2. Read and Save Calibration Data
+### Read and Save Calibration Data
 - see: [documentation usage](https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/jazzy/doc/ur_robot_driver/ur_calibration/doc/usage.html)
 
 **UR5**:
@@ -47,7 +59,7 @@ ros2 launch ur_calibration calibration_correction.launch.py \
 ```
 
 
-## 3. Start Driver and Connect to Robot
+### Start Driver and Connect to Robot
 - see: [documentation startup](https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/jazzy/doc/ur_robot_driver/ur_robot_driver/doc/usage/startup.html)
 
 **UR5**:
@@ -75,7 +87,7 @@ ros2 launch ur_robot_driver ur_control.launch.py \
 ```
 
 
-## 4. Initialize Robot
+### Initialize Robot
 **UR5** (teach panel)
 - initialize robot -> turn on -> start
 - run program -> load program -> "remote_control.urp" -> 
@@ -88,7 +100,7 @@ ros2 service call /dashboard_client/brake_release std_srvs/srv/Trigger
 ```
 
 
-## 5. Read Safety Mode
+### Read Safety Mode
 ```sh
 ros2 topic echo /io_and_status_controller/safety_mode \
   ur_dashboard_msgs/msg/SafetyMode \
@@ -99,7 +111,7 @@ ros2 topic echo /io_and_status_controller/safety_mode \
 ```
 
 
-## 6. Launch MoveIt and RViz
+### Launch MoveIt and RViz
 **UR5**:
 ```sh
 ros2 launch ur_moveit_config ur_moveit.launch.py \
