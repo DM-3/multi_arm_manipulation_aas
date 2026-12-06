@@ -27,20 +27,20 @@ mkdir -p ws_aas/src \
   && colcon build
 ```
 
+**Quickstart UR5:**
+```sh
+source install/local_setup.bash \
+&& ros2 launch multi_arm_manipulation_aas quickstart_ur5.launch.py
+```
+
 **Quickstart UR7e:**
 ```sh
 source install/local_setup.bash \
 && ros2 launch multi_arm_manipulation_aas quickstart_ur7e.launch.py
 ```
 
-
 ## Individual Commands for working with UR5 and UR7e
 - see: [UR ROS2 Driver launch files](https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/tree/jazzy)
-
-**Quickstart UR5:**
-```sh
-chmod +x quickstart_ur5.sh && ./quickstart_ur5.sh
-```
 
 
 ### Read and Save Calibration Data

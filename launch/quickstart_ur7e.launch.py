@@ -12,10 +12,13 @@ from launch.substitutions import (
     LaunchConfiguration, 
     FindExecutable
 )
+import os.path
 
 
 
 def generate_launch_description():
+    package_dir = os.path.join("src", PACKAGE_NAME)
+
     # arguments
 
     declared_arguments = [
@@ -30,7 +33,7 @@ def generate_launch_description():
     # launch actions
 
     wait_dashboard_server = ExecuteProcess(cmd=[
-        "nc", "-vz", IP_UR7E, DASHBOARD_PORT_UR7E
+        "nc", "-vz", IP_UR7E, DASHBOARD_PORT
     ])
 
     call_power_on = ExecuteProcess(cmd=[
@@ -52,7 +55,7 @@ def generate_launch_description():
 
     launch_controller = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
-            "src/multi_arm_manipulation_aas/launch/ur_control.launch.py"]),
+            f"{package_dir}/launch/ur_control.launch.py"]),
         launch_arguments={
             "ur_type": "ur7e",
             "robot_ip": IP_UR7E,
@@ -66,7 +69,7 @@ def generate_launch_description():
 
     launch_moveit = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
-            "src/multi_arm_manipulation_aas/launch/ur_moveit.launch.py"]),
+            f"{package_dir}/launch/ur_moveit.launch.py"]),
         launch_arguments={
             "ur_type": "ur7e",
             "launch_rviz": "true",
