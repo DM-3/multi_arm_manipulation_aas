@@ -67,6 +67,7 @@ def launch_setup(context):
     use_tool_communication = LaunchConfiguration("use_tool_communication")
     tool_device_name = LaunchConfiguration("tool_device_name")
     tool_tcp_port = LaunchConfiguration("tool_tcp_port")
+    namespace = LaunchConfiguration("namespace")
 
     control_node = Node(
         package="controller_manager",
@@ -200,7 +201,7 @@ def launch_setup(context):
             ],
             arguments=[
                 "--controller-manager",
-                "/controller_manager",
+                f"{namespace.perform(context)}/controller_manager",
                 "--controller-manager-timeout",
                 controller_spawner_timeout,
             ]
@@ -553,6 +554,12 @@ def generate_launch_description():
             "blocking_read",
             default_value="false",
             description="Block in read() effectively synchronizing the driver with the robot controller.",
+        )
+    )
+    declared_arguments.append(
+        DeclareLaunchArgument(
+            "namespace",
+            default_value=""
         )
     )
     return LaunchDescription(declared_arguments + [OpaqueFunction(function=launch_setup)])
