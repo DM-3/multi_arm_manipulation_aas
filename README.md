@@ -131,3 +131,8 @@ ros2 launch ur_moveit_config ur_moveit.launch.py \
 - plan and execute trajectories 
 - after executing for the first time, call: ```ros2 service call /io_and_status_controller/resend_robot_program std_srvs/srv/Trigger```
 
+## Raspi5 Camera
+- A_A_S#2026 ip: 192.168.189.8 (Is not fix yet)
+- local Net ip:  192.168.0.3
+
+username: pi
