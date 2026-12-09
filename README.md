@@ -23,7 +23,7 @@ sudo apt install ros-jazzy-ur
 mkdir -p ws_aas/src \
   && cd ws_aas/src \
   && git clone https://github.com/DM-3/multi_arm_manipulation_aas.git \
-  && cd .. \
+  && cd ../.. \
   && colcon build
 ```
 

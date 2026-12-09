@@ -72,7 +72,11 @@ def generate_launch_description():
             "headless_mode": "true",
             "launch_rviz": "false",
             "controllers_file": f"{package_dir}/config{robot.namespace}_controllers.yaml",
-            "namespace": robot.namespace
+            "namespace": robot.namespace,
+            "reverse_port": "50101",
+            "script_sender_port": "50102",
+            "trajectory_port": "50103",
+            "script_command_port": "50104"
         }.items(),
     )
 
