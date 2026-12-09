@@ -61,59 +61,66 @@ def load_yaml(package_name, file_path):
         return None
 
 
-def declare_arguments():
-    return LaunchDescription(
-        [
-            DeclareLaunchArgument("launch_rviz", default_value="true", description="Launch RViz?"),
-            DeclareLaunchArgument(
-                "ur_type",
-                description="Robot model of the used UR robot.",
-                choices=[
-                    "ur3",
-                    "ur5",
-                    "ur10",
-                    "ur3e",
-                    "ur5e",
-                    "ur7e",
-                    "ur10e",
-                    "ur12e",
-                    "ur16e",
-                    "ur8long",
-                    "ur15",
-                    "ur18",
-                    "ur20",
-                    "ur30",
-                ],
-            ),
-            DeclareLaunchArgument(
-                "warehouse_sqlite_path",
-                default_value=os.path.expanduser("~/.ros/warehouse_ros.sqlite"),
-                description="Path where the warehouse database should be stored",
-            ),
-            DeclareLaunchArgument(
-                "launch_servo", default_value="false", description="Launch Servo?"
-            ),
-            DeclareLaunchArgument(
-                "use_sim_time",
-                default_value="false",
-                description="Using or not time from simulation",
-            ),
-            DeclareLaunchArgument(
-                "publish_robot_description_semantic",
-                default_value="true",
-                description="MoveGroup publishes robot description semantic",
-            ),
-        ]
-    )
-
 
 def generate_launch_description():
+    declared_arguments = [
+        DeclareLaunchArgument(
+            "launch_rviz", 
+            default_value="true", 
+            description="Launch RViz?"
+        ),
+        DeclareLaunchArgument(
+            "ur_type",
+            description="Robot model of the used UR robot.",
+            choices=[
+                "ur3",
+                "ur5",
+                "ur10",
+                "ur3e",
+                "ur5e",
+                "ur7e",
+                "ur10e",
+                "ur12e",
+                "ur16e",
+                "ur8long",
+                "ur15",
+                "ur18",
+                "ur20",
+                "ur30",
+            ],
+        ),
+        DeclareLaunchArgument(
+            "warehouse_sqlite_path",
+            default_value=os.path.expanduser("~/.ros/warehouse_ros.sqlite"),
+            description="Path where the warehouse database should be stored",
+        ),
+        DeclareLaunchArgument(
+            "launch_servo", default_value="false", description="Launch Servo?"
+        ),
+        DeclareLaunchArgument(
+            "use_sim_time",
+            default_value="false",
+            description="Using or not time from simulation",
+        ),
+        DeclareLaunchArgument(
+            "publish_robot_description_semantic",
+            default_value="true",
+            description="MoveGroup publishes robot description semantic",
+        ),
+        DeclareLaunchArgument(
+            "rviz_config_file",
+            default_value=PathJoinSubstitution(
+                [FindPackageShare("ur_moveit_config"), "config", "moveit.rviz"]),
+        )
+    ]
+    
     launch_rviz = LaunchConfiguration("launch_rviz")
     ur_type = LaunchConfiguration("ur_type")
     warehouse_sqlite_path = LaunchConfiguration("warehouse_sqlite_path")
     launch_servo = LaunchConfiguration("launch_servo")
     use_sim_time = LaunchConfiguration("use_sim_time")
     publish_robot_description_semantic = LaunchConfiguration("publish_robot_description_semantic")
+    rviz_config_file = LaunchConfiguration("rviz_config_file")
 
     moveit_config = (
         MoveItConfigsBuilder(robot_name="ur", package_name="ur_moveit_config")
@@ -126,15 +133,11 @@ def generate_launch_description():
         "warehouse_host": warehouse_sqlite_path,
     }
 
-    ld = LaunchDescription()
-    ld.add_entity(declare_arguments())
-
     wait_robot_description = Node(
         package="ur_robot_driver",
         executable="wait_for_robot_description",
         output="screen",
     )
-    ld.add_action(wait_robot_description)
 
     move_group_node = Node(
         package="moveit_ros_move_group",
@@ -166,9 +169,6 @@ def generate_launch_description():
         output="screen",
     )
 
-    rviz_config_file = PathJoinSubstitution(
-        [FindPackageShare("ur_moveit_config"), "config", "moveit.rviz"]
-    )
     rviz_node = Node(
         package="rviz2",
         condition=IfCondition(launch_rviz),
@@ -189,13 +189,14 @@ def generate_launch_description():
         ],
     )
 
-    ld.add_action(
-        RegisterEventHandler(
-            OnProcessExit(
-                target_action=wait_robot_description,
-                on_exit=[move_group_node, rviz_node, servo_node],
-            )
-        ),
+    after__wait_robot_description = RegisterEventHandler(
+        OnProcessExit(
+            target_action=wait_robot_description,
+            on_exit=[move_group_node, rviz_node, servo_node],
+        )
     )
 
-    return ld
+    return LaunchDescription(declared_arguments + [
+        wait_robot_description, 
+        after__wait_robot_description
+    ])

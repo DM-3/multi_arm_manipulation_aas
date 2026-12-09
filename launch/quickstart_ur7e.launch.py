@@ -4,8 +4,14 @@ from launch.actions import (
     DeclareLaunchArgument,
     ExecuteProcess, 
     RegisterEventHandler, 
-    IncludeLaunchDescription
+    IncludeLaunchDescription,
+    GroupAction
 )
+from launch.conditions import (
+    IfCondition, 
+    UnlessCondition
+)
+from launch_ros.actions import PushROSNamespace
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import (
@@ -18,6 +24,7 @@ import os.path
 
 def generate_launch_description():
     package_dir = os.path.join("src", PACKAGE_NAME)
+    robot = R1
 
     # arguments
 
@@ -33,7 +40,7 @@ def generate_launch_description():
     # launch actions
 
     wait_dashboard_server = ExecuteProcess(cmd=[
-        "nc", "-vz", IP_UR7E, DASHBOARD_PORT
+        "nc", "-vz", robot.ip, DASHBOARD_PORT
     ])
 
     call_power_on = ExecuteProcess(cmd=[
@@ -57,13 +64,15 @@ def generate_launch_description():
         PythonLaunchDescriptionSource([
             f"{package_dir}/launch/ur_control.launch.py"]),
         launch_arguments={
-            "ur_type": "ur7e",
-            "robot_ip": IP_UR7E,
+            "ur_type": robot.type,
+            "robot_ip": robot.ip,
             "use_mock_hardware": LaunchConfiguration("use_mock_hardware"),
             "initial_joint_controller": "scaled_joint_trajectory_controller",
             "activate_joint_controller": "true",
             "headless_mode": "true",
             "launch_rviz": "false",
+            "controllers_file": f"{package_dir}/config{robot.namespace}_controllers.yaml",
+            "namespace": robot.namespace
         }.items(),
     )
 
@@ -71,8 +80,9 @@ def generate_launch_description():
         PythonLaunchDescriptionSource([
             f"{package_dir}/launch/ur_moveit.launch.py"]),
         launch_arguments={
-            "ur_type": "ur7e",
+            "ur_type": robot.type,
             "launch_rviz": "true",
+            "rviz_config_file": f"{package_dir}/config{robot.namespace}_moveit.rviz"
         }.items(),
     )
 
@@ -108,10 +118,29 @@ def generate_launch_description():
     )
 
 
-    return LaunchDescription(declared_arguments + [
-        wait_dashboard_server, 
-        after__wait_dashboard_server,
-        after__call_power_on,
-        after__call_brake_release,
-        after__call_resend
-    ])
+    # distinguish real vs mock hardware launch
+
+    real_group = GroupAction(
+        condition=UnlessCondition(LaunchConfiguration("use_mock_hardware")),
+        actions=[
+            PushROSNamespace(robot.namespace),
+            wait_dashboard_server, 
+            after__wait_dashboard_server,
+            after__call_power_on,
+            after__call_brake_release,
+            after__call_resend
+        ],
+        scoped=False
+    )
+
+    mock_group = GroupAction(
+        condition=IfCondition(LaunchConfiguration("use_mock_hardware")),
+        actions=[
+            PushROSNamespace(robot.namespace),
+            launch_controller,
+            launch_moveit
+        ],
+        scoped=False
+    )
+
+    return LaunchDescription(declared_arguments + [real_group, mock_group])
