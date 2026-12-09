@@ -45,18 +45,18 @@ def generate_launch_description():
 
     call_power_on = ExecuteProcess(cmd=[
         FindExecutable(name="ros2"), "service", "call", 
-        "/dashboard_client/power_on", 
+        f"{robot.namespace}/dashboard_client/power_on", 
         "std_srvs/srv/Trigger"
     ])
 
     call_brake_release = ExecuteProcess(cmd=[
         FindExecutable(name="ros2"), "service", "call", 
-        "/dashboard_client/brake_release", 
+        f"{robot.namespace}/dashboard_client/brake_release", 
         "std_srvs/srv/Trigger"
     ])
     call_resend = ExecuteProcess(cmd=[
         FindExecutable(name="ros2"), "service", "call", 
-        "/io_and_status_controller/resend_robot_program", 
+        f"{robot.namespace}/io_and_status_controller/resend_robot_program", 
         "std_srvs/srv/Trigger"
     ])
 
