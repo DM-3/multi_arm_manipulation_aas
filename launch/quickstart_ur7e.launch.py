@@ -11,19 +11,19 @@ from launch.conditions import (
     IfCondition, 
     UnlessCondition
 )
-from launch_ros.actions import PushROSNamespace
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import (
     LaunchConfiguration, 
-    FindExecutable
+    FindExecutable,
+    PathJoinSubstitution
 )
-import os.path
+from launch_ros.actions import PushROSNamespace
+from launch_ros.substitutions import FindPackageShare
 
 
 
 def generate_launch_description():
-    package_dir = os.path.join("src", PACKAGE_NAME)
     robot = R1
 
     # arguments
@@ -61,8 +61,11 @@ def generate_launch_description():
     ])
 
     launch_controller = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([
-            f"{package_dir}/launch/ur_control.launch.py"]),
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare(PACKAGE_NAME), "launch", "ur_control.launch.py"]
+            )
+        ),
         launch_arguments={
             "ur_type": robot.type,
             "robot_ip": robot.ip,
@@ -71,7 +74,8 @@ def generate_launch_description():
             "activate_joint_controller": "true",
             "headless_mode": "true",
             "launch_rviz": "false",
-            "controllers_file": f"{package_dir}/config{robot.namespace}_controllers.yaml",
+            "controllers_file": PathJoinSubstitution([FindPackageShare(PACKAGE_NAME), 
+                                "config", f"{robot.namespace[1:]}_controllers.yaml"]),
             "namespace": robot.namespace,
             "reverse_port": "50101",
             "script_sender_port": "50102",
@@ -81,12 +85,16 @@ def generate_launch_description():
     )
 
     launch_moveit = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([
-            f"{package_dir}/launch/ur_moveit.launch.py"]),
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare(PACKAGE_NAME), "launch", "ur_moveit.launch.py"]
+            )
+        ),
         launch_arguments={
             "ur_type": robot.type,
             "launch_rviz": "true",
-            "rviz_config_file": f"{package_dir}/config{robot.namespace}_moveit.rviz"
+            "rviz_config_file": PathJoinSubstitution([FindPackageShare(PACKAGE_NAME),
+                                "config", f"{robot.namespace[1:]}_moveit.rviz"]),
         }.items(),
     )
 
@@ -128,11 +136,11 @@ def generate_launch_description():
         condition=UnlessCondition(LaunchConfiguration("use_mock_hardware")),
         actions=[
             PushROSNamespace(robot.namespace),
-            wait_dashboard_server, 
             after__wait_dashboard_server,
             after__call_power_on,
             after__call_brake_release,
-            after__call_resend
+            after__call_resend,
+            wait_dashboard_server, 
         ],
         scoped=False
     )

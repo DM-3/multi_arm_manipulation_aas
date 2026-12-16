@@ -11,16 +11,21 @@ from launch.conditions import (
     IfCondition, 
     UnlessCondition
 )
-from launch_ros.actions import PushROSNamespace
-from launch.event_handlers import OnProcessExit
+from launch.event_handlers import (
+    OnProcessExit,
+    OnExecutionComplete
+)
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
-import os.path
+from launch.substitutions import (
+    LaunchConfiguration,
+    PathJoinSubstitution
+)
+from launch_ros.actions import PushROSNamespace
+from launch_ros.substitutions import FindPackageShare
 
 
 
 def generate_launch_description():
-    package_dir = os.path.join("src", PACKAGE_NAME)
     robot = R2
 
 
@@ -41,23 +46,27 @@ def generate_launch_description():
         "nc", "-vz", robot.ip, DASHBOARD_PORT
     ])
 
-    build_ext_control_helper1 = ExecuteProcess(cmd=[
-        "mkdir", f"{package_dir}/helpers/build"
-    ])
-    build_ext_control_helper2 = ExecuteProcess(cmd=[
-        "cmake", "-S", f"{package_dir}/helpers", "-B", f"{package_dir}/helpers/build"
-    ])
-    build_ext_control_helper3 = ExecuteProcess(cmd=[
-        "cmake", "--build", f"{package_dir}/helpers/build"
-    ])
+    build_helpers = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare(PACKAGE_NAME), "launch", "build_helpers.launch.py"]
+            )
+        )
+    )
 
     exec_ext_control_helper = ExecuteProcess(cmd=[
-        f"{package_dir}/helpers/build/launch_ec", robot.ip, "/programs/remote_control.urp"
+        PathJoinSubstitution(
+            [FindPackageShare(PACKAGE_NAME), "helpers", "build", "launch_ec"]
+        ),
+        robot.ip, "/programs/remote_control.urp"
     ])
 
     launch_controller = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([
-            "src/multi_arm_manipulation_aas/launch/ur_control.launch.py"]),
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare(PACKAGE_NAME), "launch", "ur_control.launch.py"]
+            )
+        ),
         launch_arguments={
             "ur_type": robot.type,
             "robot_ip": robot.ip,
@@ -66,42 +75,33 @@ def generate_launch_description():
             "activate_joint_controller": "true",
             "headless_mode": "false",
             "launch_rviz": "false",
-            "controllers_file": f"{package_dir}/config{robot.namespace}_controllers.yaml",
+            "controllers_file": PathJoinSubstitution([FindPackageShare(PACKAGE_NAME), 
+                                "config", f"{robot.namespace[1:]}_controllers.yaml"]),
             "namespace": robot.namespace
         }.items(),
     )
 
     launch_moveit = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([
-            "src/multi_arm_manipulation_aas/launch/ur_moveit.launch.py"]),
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare(PACKAGE_NAME), "launch", "ur_moveit.launch.py"]
+            )
+        ),
         launch_arguments={
             "ur_type": robot.type,
             "launch_rviz": "true",
-            "rviz_config_file": f"{package_dir}/config{robot.namespace}_moveit.rviz"
+            "rviz_config_file": PathJoinSubstitution([FindPackageShare(PACKAGE_NAME),
+                                "config", f"{robot.namespace[1:]}_moveit.rviz"]),
         }.items(),
     )
 
 
     # launch order
 
-    after__build_ext_control_helper1 = RegisterEventHandler(
-        OnProcessExit(
-            target_action=build_ext_control_helper1,
-            on_exit=[build_ext_control_helper2]
-        )
-    )
-
-    after__build_ext_control_helper2 = RegisterEventHandler(
-        OnProcessExit(
-            target_action=build_ext_control_helper2,
-            on_exit=[build_ext_control_helper3]
-        )
-    )
-
-    after__build_ext_control_helper3 = RegisterEventHandler(
-        OnProcessExit(
-            target_action=build_ext_control_helper3,
-            on_exit=[wait_dashboard_server]
+    after__build_helpers = RegisterEventHandler(
+        OnExecutionComplete(
+            target_action=build_helpers,
+            on_completion=[wait_dashboard_server]
         )
     )
 
@@ -126,12 +126,10 @@ def generate_launch_description():
         condition=UnlessCondition(LaunchConfiguration("use_mock_hardware")),
         actions=[
             PushROSNamespace(robot.namespace),
-            build_ext_control_helper1,
-            after__build_ext_control_helper1,
-            after__build_ext_control_helper2,
-            after__build_ext_control_helper3,
+            after__build_helpers,
             after__wait_dashboard_server,
-            after__exec_ext_control_helper
+            after__exec_ext_control_helper,
+            build_helpers,
         ],
         scoped=False
     )

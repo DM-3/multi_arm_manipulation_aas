@@ -17,6 +17,8 @@ setup(
             [f for f in glob('launch/*') if os.path.isfile(f)]),
         (os.path.join('share', package_name, 'config'),
             glob('config/*')),
+        (os.path.join('share', package_name, 'helpers'),
+            glob('helpers/*')),
         (os.path.join('share', package_name, 'srdf'),
             glob('srdf/*')),
     ],
